@@ -51,15 +51,14 @@ export default function UrlList({ urls }) {
                   {truncateUrl(item.originalUrl)}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.href = `/${item.shortCode}`
-                }}
-                className="mt-4 w-full rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              <a
+                href={`/${item.shortCode}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
                 Visit
-              </button>
+              </a>
             </li>
           ))}
         </ul>
