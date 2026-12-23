@@ -37,7 +37,7 @@ public class ShortUrlController {
         return ResponseEntity.ok(shortUrlService.getStats(shortCode));
     }
 
-    @GetMapping("/{shortCode}")
+    @GetMapping("/{shortCode:[A-Za-z0-9_-]+}")
     public ResponseEntity<Void> redirect(@PathVariable String shortCode) {
         String originalUrl = shortUrlService.redirectToOriginal(shortCode);
         return ResponseEntity.status(HttpStatus.FOUND)
