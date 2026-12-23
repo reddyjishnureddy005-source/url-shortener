@@ -1,6 +1,7 @@
 package com.example.urlshortener.service;
 
 import com.example.urlshortener.dto.UrlStatsDto;
+import com.example.urlshortener.dto.UrlSummaryDto;
 import com.example.urlshortener.model.UrlEntity;
 import com.example.urlshortener.repository.UrlRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -118,6 +120,18 @@ public class ShortUrlService {
         String createdAt = DateTimeFormatter.ISO_INSTANT
                 .format(entity.getCreatedAt().toInstant(ZoneOffset.UTC));
         return new UrlStatsDto(entity.getClickCount(), createdAt);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UrlSummaryDto> getAllUrls() {
+        return urlRepository.findAll().stream()
+                .map(entity -> new UrlSummaryDto(
+                        entity.getShortCode(),
+                        entity.getOriginalUrl(),
+                        entity.getClickCount(),
+                        DateTimeFormatter.ISO_INSTANT
+                                .format(entity.getCreatedAt().toInstant(ZoneOffset.UTC))))
+                .toList();
     }
 
     private String generateShortCode() {

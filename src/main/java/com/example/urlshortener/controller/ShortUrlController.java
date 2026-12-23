@@ -1,7 +1,10 @@
 package com.example.urlshortener.controller;
 
 import com.example.urlshortener.dto.UrlStatsDto;
+import com.example.urlshortener.dto.UrlSummaryDto;
 import com.example.urlshortener.service.ShortUrlService;
+
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,6 +33,11 @@ public class ShortUrlController {
         ShortUrlService.ShortUrlResponse response =
                 shortUrlService.shortenUrl(request.originalUrl(), request.customAlias());
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/api/v1/urls")
+    public ResponseEntity<List<UrlSummaryDto>> listUrls() {
+        return ResponseEntity.ok(shortUrlService.getAllUrls());
     }
 
     @GetMapping("/api/v1/stats/{shortCode}")

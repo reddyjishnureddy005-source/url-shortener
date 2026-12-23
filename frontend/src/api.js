@@ -13,6 +13,11 @@ export async function shortenUrl(originalUrl, customAlias) {
   return data
 }
 
+export async function getAllShortened() {
+  const { data } = await api.get('/v1/urls')
+  return data
+}
+
 export async function getStats(shortCode) {
   const { data } = await api.get(`/v1/stats/${shortCode}`)
   return data
