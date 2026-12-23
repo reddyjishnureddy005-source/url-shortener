@@ -17,7 +17,7 @@ public class UrlEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "original_url", nullable = false)
+    @Column(name = "original_url", nullable = false, length = 2000)
     private String originalUrl;
 
     @Column(name = "short_code", nullable = false, unique = true, length = 64)

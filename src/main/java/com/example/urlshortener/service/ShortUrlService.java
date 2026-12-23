@@ -46,14 +46,19 @@ public class ShortUrlService {
         this.urlRepository = urlRepository;
     }
 
+    public void validateUrl(String url) {
+        if (url == null || url.length() >= 2000
+                || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+            throw new IllegalArgumentException("URL must start with http:// or https://");
+        }
+    }
+
     public ShortUrlResponse shortenUrl(String originalUrl) {
         return shortenUrl(originalUrl, null);
     }
 
     public ShortUrlResponse shortenUrl(String originalUrl, @Nullable String customAlias) {
-        if (originalUrl == null || (!originalUrl.startsWith("http://") && !originalUrl.startsWith("https://"))) {
-            throw new IllegalArgumentException("invalid_url");
-        }
+        validateUrl(originalUrl);
         String alias = (customAlias == null || customAlias.isBlank()) ? null : customAlias.trim();
 
         if (alias != null) {

@@ -27,6 +27,7 @@ public class ShortUrlController {
     @PostMapping("/api/v1/shorten")
     public ResponseEntity<?> shorten(@RequestBody ShortenRequest request) {
         try {
+            shortUrlService.validateUrl(request.originalUrl());
             ShortUrlService.ShortUrlResponse response =
                     shortUrlService.shortenUrl(request.originalUrl(), request.customAlias());
             return ResponseEntity.ok(response);
@@ -36,7 +37,7 @@ public class ShortUrlController {
                             "message", "The alias '" + e.getAlias() + "' is already taken."));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("error", "invalid_url", "message", "originalUrl must start with http:// or https://"));
+                    .body(Map.of("error", "invalid_url", "message", "URL must start with http:// or https://"));
         }
     }
 
