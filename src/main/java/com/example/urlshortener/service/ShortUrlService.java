@@ -1,5 +1,6 @@
 package com.example.urlshortener.service;
 
+import com.example.urlshortener.dto.UrlStatsDto;
 import com.example.urlshortener.model.UrlEntity;
 import com.example.urlshortener.repository.UrlRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -108,6 +109,15 @@ public class ShortUrlService {
             throw new ShortNotFoundException(shortCode);
         }
         return entity.get().getOriginalUrl();
+    }
+
+    @Transactional(readOnly = true)
+    public UrlStatsDto getStats(String shortCode) {
+        UrlEntity entity = urlRepository.findByShortCode(shortCode)
+                .orElseThrow(() -> new ShortNotFoundException(shortCode));
+        String createdAt = DateTimeFormatter.ISO_INSTANT
+                .format(entity.getCreatedAt().toInstant(ZoneOffset.UTC));
+        return new UrlStatsDto(entity.getClickCount(), createdAt);
     }
 
     private String generateShortCode() {
