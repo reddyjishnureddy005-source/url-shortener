@@ -1,14 +1,18 @@
 package com.example.urlshortener.controller;
 
 import com.example.urlshortener.service.ShortUrlService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URI;
+import java.util.Map;
+
 @RestController
-@RequestMapping("/api/v1")
 public class ShortUrlController {
 
     public record ShortenRequest(String originalUrl) {
@@ -20,14 +24,27 @@ public class ShortUrlController {
         this.shortUrlService = shortUrlService;
     }
 
-    @PostMapping("/shorten")
+    @PostMapping("/api/v1/shorten")
     public ResponseEntity<?> shorten(@RequestBody ShortenRequest request) {
         try {
             ShortUrlService.ShortUrlResponse response = shortUrlService.shortenUrl(request.originalUrl());
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()
-                    .body(java.util.Map.of("error", "invalid_url", "message", "originalUrl must start with http:// or https://"));
+                    .body(Map.of("error", "invalid_url", "message", "originalUrl must start with http:// or https://"));
+        }
+    }
+
+    @GetMapping("/{shortCode}")
+    public ResponseEntity<?> redirect(@PathVariable String shortCode) {
+        try {
+            String originalUrl = shortUrlService.redirectToOriginal(shortCode);
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(originalUrl))
+                    .build();
+        } catch (ShortUrlService.ShortNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "short_not_found", "message", "No URL found for short code: " + shortCode));
         }
     }
 }
