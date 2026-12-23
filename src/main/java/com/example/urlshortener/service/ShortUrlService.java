@@ -19,8 +19,15 @@ public class ShortUrlService {
     }
 
     public static class ShortNotFoundException extends RuntimeException {
+        private final String shortCode;
+
         public ShortNotFoundException(String shortCode) {
             super("short_not_found: " + shortCode);
+            this.shortCode = shortCode;
+        }
+
+        public String getShortCode() {
+            return shortCode;
         }
     }
 

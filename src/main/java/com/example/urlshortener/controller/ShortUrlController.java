@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
-import java.util.Map;
 
 @RestController
 public class ShortUrlController {
@@ -25,32 +24,18 @@ public class ShortUrlController {
     }
 
     @PostMapping("/api/v1/shorten")
-    public ResponseEntity<?> shorten(@RequestBody ShortenRequest request) {
-        try {
-            shortUrlService.validateUrl(request.originalUrl());
-            ShortUrlService.ShortUrlResponse response =
-                    shortUrlService.shortenUrl(request.originalUrl(), request.customAlias());
-            return ResponseEntity.ok(response);
-        } catch (ShortUrlService.DuplicateAliasException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "duplicate_alias",
-                            "message", "The alias '" + e.getAlias() + "' is already taken."));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "invalid_url", "message", "URL must start with http:// or https://"));
-        }
+    public ResponseEntity<ShortUrlService.ShortUrlResponse> shorten(@RequestBody ShortenRequest request) {
+        shortUrlService.validateUrl(request.originalUrl());
+        ShortUrlService.ShortUrlResponse response =
+                shortUrlService.shortenUrl(request.originalUrl(), request.customAlias());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{shortCode}")
-    public ResponseEntity<?> redirect(@PathVariable String shortCode) {
-        try {
-            String originalUrl = shortUrlService.redirectToOriginal(shortCode);
-            return ResponseEntity.status(HttpStatus.FOUND)
-                    .location(URI.create(originalUrl))
-                    .build();
-        } catch (ShortUrlService.ShortNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "short_not_found", "message", "No URL found for short code: " + shortCode));
-        }
+    public ResponseEntity<Void> redirect(@PathVariable String shortCode) {
+        String originalUrl = shortUrlService.redirectToOriginal(shortCode);
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(originalUrl))
+                .build();
     }
 }
