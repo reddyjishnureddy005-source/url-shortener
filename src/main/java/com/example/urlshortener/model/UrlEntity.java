@@ -20,7 +20,7 @@ public class UrlEntity {
     @Column(name = "original_url", nullable = false)
     private String originalUrl;
 
-    @Column(name = "short_code", nullable = false, unique = true, columnDefinition = "CHAR(6)")
+    @Column(name = "short_code", nullable = false, unique = true, length = 64)
     private String shortCode;
 
     @Column(name = "custom_alias", unique = true, columnDefinition = "TEXT")

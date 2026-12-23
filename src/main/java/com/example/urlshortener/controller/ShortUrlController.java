@@ -15,7 +15,7 @@ import java.util.Map;
 @RestController
 public class ShortUrlController {
 
-    public record ShortenRequest(String originalUrl) {
+    public record ShortenRequest(String originalUrl, String customAlias) {
     }
 
     private final ShortUrlService shortUrlService;
@@ -27,8 +27,13 @@ public class ShortUrlController {
     @PostMapping("/api/v1/shorten")
     public ResponseEntity<?> shorten(@RequestBody ShortenRequest request) {
         try {
-            ShortUrlService.ShortUrlResponse response = shortUrlService.shortenUrl(request.originalUrl());
+            ShortUrlService.ShortUrlResponse response =
+                    shortUrlService.shortenUrl(request.originalUrl(), request.customAlias());
             return ResponseEntity.ok(response);
+        } catch (ShortUrlService.DuplicateAliasException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "duplicate_alias",
+                            "message", "The alias '" + e.getAlias() + "' is already taken."));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "invalid_url", "message", "originalUrl must start with http:// or https://"));

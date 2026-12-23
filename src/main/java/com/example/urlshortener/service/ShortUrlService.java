@@ -2,6 +2,8 @@ package com.example.urlshortener.service;
 
 import com.example.urlshortener.model.UrlEntity;
 import com.example.urlshortener.repository.UrlRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,19 @@ public class ShortUrlService {
         }
     }
 
+    public static class DuplicateAliasException extends RuntimeException {
+        private final String alias;
+
+        public DuplicateAliasException(String alias) {
+            super("duplicate_alias: " + alias);
+            this.alias = alias;
+        }
+
+        public String getAlias() {
+            return alias;
+        }
+    }
+
     private static final String BASE_URL = "http://localhost:8080";
     private static final String ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -32,15 +47,42 @@ public class ShortUrlService {
     }
 
     public ShortUrlResponse shortenUrl(String originalUrl) {
+        return shortenUrl(originalUrl, null);
+    }
+
+    public ShortUrlResponse shortenUrl(String originalUrl, @Nullable String customAlias) {
         if (originalUrl == null || (!originalUrl.startsWith("http://") && !originalUrl.startsWith("https://"))) {
             throw new IllegalArgumentException("invalid_url");
         }
-        String shortCode = generateShortCode();
-        UrlEntity entity = new UrlEntity(originalUrl, shortCode, null);
-        urlRepository.save(entity);
+        String alias = (customAlias == null || customAlias.isBlank()) ? null : customAlias.trim();
+
+        if (alias != null) {
+            UrlEntity entity = new UrlEntity(originalUrl, alias, alias);
+            try {
+                urlRepository.saveAndFlush(entity);
+            } catch (DataIntegrityViolationException e) {
+                throw new DuplicateAliasException(alias);
+            }
+            return toResponse(entity, alias);
+        }
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            String shortCode = generateShortCode();
+            UrlEntity entity = new UrlEntity(originalUrl, shortCode, null);
+            try {
+                urlRepository.saveAndFlush(entity);
+                return toResponse(entity, shortCode);
+            } catch (DataIntegrityViolationException e) {
+                // extremely unlikely short code collision; retry with a new code
+            }
+        }
+        throw new IllegalStateException("Could not generate a unique short code");
+    }
+
+    private ShortUrlResponse toResponse(UrlEntity entity, String code) {
         String createdAt = DateTimeFormatter.ISO_INSTANT
                 .format(entity.getCreatedAt().toInstant(ZoneOffset.UTC));
-        return new ShortUrlResponse(BASE_URL + "/" + shortCode, shortCode, createdAt);
+        return new ShortUrlResponse(BASE_URL + "/" + code, code, createdAt);
     }
 
     @Transactional
