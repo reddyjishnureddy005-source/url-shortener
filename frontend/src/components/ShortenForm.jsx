@@ -31,9 +31,13 @@ export default function ShortenForm({ onShortened }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div>
-        <label htmlFor="originalUrl" className="mb-1 block text-sm font-medium text-slate-700">
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto w-full max-w-md space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8"
+      noValidate
+    >
+      <div className="space-y-1">
+        <label htmlFor="originalUrl" className="block text-sm font-medium text-slate-700">
           Long URL
         </label>
         <input
@@ -43,11 +47,11 @@ export default function ShortenForm({ onShortened }) {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://example.com/very/long/path"
-          className="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-200"
         />
       </div>
-      <div>
-        <label htmlFor="customAlias" className="mb-1 block text-sm font-medium text-slate-700">
+      <div className="space-y-1">
+        <label htmlFor="customAlias" className="block text-sm font-medium text-slate-700">
           Custom alias (optional)
         </label>
         <input
@@ -57,18 +61,18 @@ export default function ShortenForm({ onShortened }) {
           value={alias}
           onChange={(e) => setAlias(e.target.value)}
           placeholder="myalias"
-          className="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-200"
         />
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? 'Shortening...' : 'Shorten'}
       </button>
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </p>
       )}
