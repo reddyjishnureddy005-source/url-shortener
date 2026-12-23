@@ -18,6 +18,10 @@ export async function getAllShortened() {
   return data
 }
 
+export async function deleteShortened(shortCode) {
+  await api.delete(`/v1/urls/${encodeURIComponent(shortCode)}`)
+}
+
 export async function getStats(shortCode) {
   const { data } = await api.get(`/v1/stats/${shortCode}`)
   return data

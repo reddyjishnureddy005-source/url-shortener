@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import ShortenForm from './components/ShortenForm'
 import UrlList from './components/UrlList'
-import { getAllShortened } from './api'
+import { deleteShortened, getAllShortened } from './api'
 
 export default function App() {
   const [shortened, setShortened] = useState(null)
   const [urls, setUrls] = useState([])
   const [listError, setListError] = useState(null)
+  const [deletingCode, setDeletingCode] = useState(null)
 
   const loadUrls = useCallback(async () => {
     try {
@@ -25,6 +26,23 @@ export default function App() {
   async function handleShortened(data) {
     setShortened(data)
     await loadUrls()
+  }
+
+  async function handleDelete(item) {
+    if (!window.confirm(`Remove the short link "${item.shortCode}"? This cannot be undone.`)) {
+      return
+    }
+    setDeletingCode(item.shortCode)
+    setListError(null)
+    try {
+      await deleteShortened(item.shortCode)
+      setUrls((prev) => prev.filter((u) => u.shortCode !== item.shortCode))
+      setShortened((prev) => (prev?.shortCode === item.shortCode ? null : prev))
+    } catch (err) {
+      setListError(err.response?.data?.message || err.message || 'Could not remove URL')
+    } finally {
+      setDeletingCode(null)
+    }
   }
 
   return (
@@ -65,7 +83,7 @@ export default function App() {
           </p>
         )}
 
-        <UrlList urls={urls} />
+        <UrlList urls={urls} onDelete={handleDelete} deletingCode={deletingCode} />
       </div>
     </main>
   )

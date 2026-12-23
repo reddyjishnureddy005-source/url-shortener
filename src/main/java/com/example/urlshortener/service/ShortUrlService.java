@@ -122,6 +122,13 @@ public class ShortUrlService {
         return new UrlStatsDto(entity.getClickCount(), createdAt);
     }
 
+    @Transactional
+    public void deleteUrl(String shortCode) {
+        UrlEntity entity = urlRepository.findByShortCode(shortCode)
+                .orElseThrow(() -> new ShortNotFoundException(shortCode));
+        urlRepository.delete(entity);
+    }
+
     @Transactional(readOnly = true)
     public List<UrlSummaryDto> getAllUrls() {
         return urlRepository.findAll().stream()

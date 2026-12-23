@@ -8,7 +8,7 @@ function formatClicks(count) {
   return `${n} ${n === 1 ? 'click' : 'clicks'}`
 }
 
-export default function UrlList({ urls }) {
+export default function UrlList({ urls, onDelete, deletingCode }) {
   const items = Array.isArray(urls) ? urls : []
 
   return (
@@ -51,14 +51,24 @@ export default function UrlList({ urls }) {
                   {truncateUrl(item.originalUrl)}
                 </p>
               </div>
-              <a
-                href={`/${item.shortCode}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
-              >
-                Visit
-              </a>
+              <div className="mt-4 flex items-center gap-2">
+                <a
+                  href={`/${item.shortCode}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                >
+                  Visit
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onDelete?.(item)}
+                  disabled={deletingCode === item.shortCode}
+                  className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {deletingCode === item.shortCode ? 'Removing...' : 'Remove'}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
